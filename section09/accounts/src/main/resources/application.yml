@@ -57,6 +57,10 @@ info:
 logging:
   pattern:
     console: ${CONSOLE_LOG_PATTERN:%green(%d{HH:mm:ss.SSS}) %blue(%-5level) %red([%thread]) %yellow(%logger{15}) - %cyan(%msg%n)}
+  level:
+    com:
+      sp:
+        accounts: DEBUG
 
 ##Docker command  special
 # create docker image local: mvn compile jib:dockerBuild -Dimage=suraj338/loans:s8

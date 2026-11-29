@@ -2,6 +2,7 @@ package com.sp.accounts.services.impl;
 
 
 
+import com.sp.accounts.controller.CustomerController;
 import com.sp.accounts.dto.CardsDto;
 import com.sp.accounts.dto.CustomerDetailsDto;
 import com.sp.accounts.dto.LoansDto;
@@ -16,6 +17,8 @@ import com.sp.accounts.services.ICustomersService;
 import com.sp.accounts.services.clients.CardsClient;
 import com.sp.accounts.services.clients.LoansClient;
 import lombok.AllArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
@@ -27,10 +30,12 @@ public class CustomersServiceImpl implements ICustomersService {
     private CustomerRepository customerRepository;
     private CardsClient cardsClient;
     private LoansClient loansClient;
+    private static final Logger logger = LoggerFactory.getLogger(CustomersServiceImpl.class);
 
 
     @Override
-    public CustomerDetailsDto fetchCustomerDetails(String mobileNumber) {
+    public CustomerDetailsDto fetchCustomerDetails(String correlationId, String mobileNumber) {
+        logger.debug("spybank-correlation-id found: {}", correlationId);
         Customer customer = customerRepository.findByMobileNumber(mobileNumber).orElseThrow(
                 () -> new ResourceNotFoundException("Customer", "mobileNumber", mobileNumber)
         );
@@ -41,10 +46,10 @@ public class CustomersServiceImpl implements ICustomersService {
         CustomerDetailsDto customerDetailsDto = CustomerMapper.mapToCustomerDetailsDto(customer, new CustomerDetailsDto());
         customerDetailsDto.setAccountsDto(AccountMapper.mapToAccountDto(accounts));
 
-        ResponseEntity<LoansDto> loansDtoResponseEntity = loansClient.fetchLoanDetails(mobileNumber);
+        ResponseEntity<LoansDto> loansDtoResponseEntity = loansClient.fetchLoanDetails(correlationId, mobileNumber);
         customerDetailsDto.setLoansDto(loansDtoResponseEntity.getBody());
 
-        ResponseEntity<CardsDto> cardsDtoResponseEntity = cardsClient.fetchCardDetails(mobileNumber);
+        ResponseEntity<CardsDto> cardsDtoResponseEntity = cardsClient.fetchCardDetails(correlationId, mobileNumber);
         customerDetailsDto.setCardsDto(cardsDtoResponseEntity.getBody());
 
         return customerDetailsDto;

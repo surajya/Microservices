@@ -10,6 +10,8 @@ import com.sp.cards.mapper.CardsMapper;
 import com.sp.cards.repository.CardsRepository;
 import com.sp.cards.service.ICardsService;
 import lombok.AllArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -20,6 +22,7 @@ import java.util.Random;
 public class CardsServiceImpl implements ICardsService {
 
     private CardsRepository cardsRepository;
+    private static final Logger logger = LoggerFactory.getLogger(CardsServiceImpl.class);
 
     /**
      * @param mobileNumber - Mobile Number of the Customer
@@ -55,7 +58,8 @@ public class CardsServiceImpl implements ICardsService {
      * @return Card Details based on a given mobileNumber
      */
     @Override
-    public CardsDto fetchCard(String mobileNumber) {
+    public CardsDto fetchCard(String correlationId, String mobileNumber) {
+        logger.debug("spybank-correlation-id found: {}", correlationId);
         Cards cards = cardsRepository.findByMobileNumber(mobileNumber).orElseThrow(
                 () -> new ResourceNotFoundException("Card", "mobileNumber", mobileNumber)
         );

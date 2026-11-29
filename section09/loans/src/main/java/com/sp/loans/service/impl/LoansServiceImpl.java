@@ -9,6 +9,8 @@ import com.sp.loans.mapper.LoansMapper;
 import com.sp.loans.repository.LoansRepository;
 import com.sp.loans.service.ILoansService;
 import lombok.AllArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -19,6 +21,7 @@ import java.util.Random;
 public class LoansServiceImpl implements ILoansService {
 
     private LoansRepository loansRepository;
+    private static final Logger logger = LoggerFactory.getLogger(LoansServiceImpl.class);
 
     /**
      * @param mobileNumber - Mobile Number of the Customer
@@ -54,7 +57,8 @@ public class LoansServiceImpl implements ILoansService {
      * @return Loan Details based on a given mobileNumber
      */
     @Override
-    public LoansDto fetchLoan(String mobileNumber) {
+    public LoansDto fetchLoan(String correlationId, String mobileNumber) {
+        logger.debug("spybank-correlation-id found: {}", correlationId);
         Loans loans = loansRepository.findByMobileNumber(mobileNumber).orElseThrow(
                 () -> new ResourceNotFoundException("Loan", "mobileNumber", mobileNumber)
         );
