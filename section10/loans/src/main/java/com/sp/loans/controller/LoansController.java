@@ -232,6 +232,7 @@ public class LoansController {
     })
     @GetMapping("/contact-info")
     public ResponseEntity<LoanContactInfoDTO> getAccountDetails() {
+        logger.info("INFO Retry-Hit request to get loansiinfo");
         return ResponseEntity.status(HttpStatus.OK).body(loanContactInfoDTO);
     }
 
