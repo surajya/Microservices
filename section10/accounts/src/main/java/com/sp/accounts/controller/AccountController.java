@@ -176,8 +176,8 @@ public class AccountController {
     public ResponseEntity<String> getJavaVersion() {
         String javaVersion = environment.getProperty("JAVA_HOME");
         log.debug("getJavaVersion() method INVOKE");
-        throw new NullPointerException("Build info not available");
-        //return ResponseEntity.status(HttpStatus.OK).body(javaVersion);
+        //throw new NullPointerException("Build info not available");
+        return ResponseEntity.status(HttpStatus.OK).body(javaVersion);
     }
 
     public ResponseEntity<String> getJavaVersionFallback(Throwable throwable) {
