@@ -145,7 +145,7 @@ public class AccountController {
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "201",
-                    description = "get the Build version succesfully"
+                    description = "get the Build version successfully"
             ),
             @ApiResponse(
                     responseCode = "500",
@@ -164,7 +164,7 @@ public class AccountController {
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "201",
-                    description = "get the Java version succesfully"
+                    description = "get the Java version successfully"
             ),
             @ApiResponse(
                     responseCode = "500",
@@ -194,7 +194,7 @@ public class AccountController {
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "201",
-                    description = "get the AccountDetails succesfully"
+                    description = "get the AccountDetails successfully"
             ),
             @ApiResponse(
                     responseCode = "500",
