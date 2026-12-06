@@ -182,7 +182,7 @@ public class AccountController {
 
     public ResponseEntity<String> getJavaVersionFallback(Throwable throwable) {
         log.debug("getJavaVersionFallback() method INVOKE");
-        return ResponseEntity.status(HttpStatus.OK).body("0.9");
+        return ResponseEntity.status(HttpStatus.OK).body("25.0 JDK");
     }
 
 

@@ -88,6 +88,12 @@ resilience4j.retry:
       ignoreExceptions:
         - java.lang.NullPointerException
 
+resilience4j.rateLimiter:
+  configs:
+    default:
+      timeoutDuration: 1000
+      limitRefreshPeriod: 5000
+      limitForPeriod: 1
 ##Docker command  special
 # create docker image local: mvn compile jib:dockerBuild -Dimage=suraj338/loans:s8
 # upload docker image to docker hub : docker push suraj338/eurekaserver:s8
