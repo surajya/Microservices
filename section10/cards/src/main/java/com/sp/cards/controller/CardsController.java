@@ -228,6 +228,7 @@ public class CardsController {
     })
     @GetMapping("/contact-info")
     public ResponseEntity<CardContactInfoDTO> getAccountDetails() {
+        System.out.println("hitting multiple time");
         return ResponseEntity.status(HttpStatus.OK).body(cardContactInfoDTO);
     }
 
