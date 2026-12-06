@@ -4,6 +4,7 @@ package com.sp.cards.controller;
 import com.sp.cards.constants.CardsConstants;
 import com.sp.cards.dto.*;
 import com.sp.cards.service.ICardsService;
+import io.github.resilience4j.bulkhead.annotation.Bulkhead;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -188,8 +189,16 @@ public class CardsController {
             )
     })
     @GetMapping("/build-info")
-    public ResponseEntity<String> getBuildVersion() {
+    @Bulkhead(name="getBuildInfo", fallbackMethod = "getBuildInfoFallback")
+    public ResponseEntity<String> getBuildInfo() throws InterruptedException {
+        logger.debug("getBuildInfo() method INVOKE");
+        Thread.sleep(6000);
         return ResponseEntity.status(HttpStatus.OK).body(buildInfo);
+    }
+
+    public ResponseEntity<String> getBuildInfoFallback() {
+        logger.debug("getBuildInfo() method INVOKE");
+        return ResponseEntity.status(HttpStatus.OK).body("Get Build Info Failed! Too-many concurrent request, please Try Again later");
     }
 
     @Operation(

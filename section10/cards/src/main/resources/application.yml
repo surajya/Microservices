@@ -49,6 +49,11 @@ eureka:
     registerWithEureka: true
     serviceUrl:
       defaultZone: http://localhost:8070/eureka/
+resilience4j.bulkhead:
+  configs:
+    default:
+        maxConcurrentCalls: 2
+        maxWaitDuration: 1
 
 info:
   app:
