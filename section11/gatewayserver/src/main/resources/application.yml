@@ -40,6 +40,34 @@ management:
     env:
       enabled: true
 
+  opentelemetry:
+    resource-attributes:
+      service.name: ${spring.application.name}
+      deployment.environment: "development"
+    logging:
+      export:
+        otlp:
+          endpoint: http://localhost:4318/v1/logs
+    tracing:
+      export:
+        otlp:
+          endpoint: http://localhost:4318/v1/traces
+
+  tracing:
+    sampling:
+      probability: 1.0
+
+  otlp:
+    metrics:
+      export:
+        url: http://localhost:4318/v1/metrics
+        step: 10s
+
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+
 info:
   app:
     name: ${spring.application.name}
@@ -48,11 +76,11 @@ info:
 
 logging:
   pattern:
-    console: ${CONSOLE_LOG_PATTERN:%green(%d{HH:mm:ss.SSS}) %blue(%-5level) %red([%thread]) %yellow(%logger{15}) - %cyan(%msg%n)}
+    console: ${CONSOLE_LOG_PATTERN:%green(%d{HH:mm:ss.SSS}) %blue(%-5level) %red([%thread]) %yellow(%logger{15}) %magenta([traceId=%X{traceId:-},spanId=%X{spanId:-}]) - %cyan(%msg%n)}
   level:
     com:
       sp:
-        gatewayserver: DEBUG
+        accounts: DEBUG
 ##Docker command  special
 # create docker image local: mvn compile jib:dockerBuild -Dimage=suraj338/loans:s8
 # upload docker image to docker hub : docker push suraj338/eurekaserver:s8
