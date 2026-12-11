@@ -12,6 +12,7 @@ import com.sp.accounts.mapper.CustomerMapper;
 import com.sp.accounts.repository.AccountRepository;
 import com.sp.accounts.repository.CustomerRepository;
 import com.sp.accounts.services.IAccountServices;
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,6 +30,7 @@ public class AccountServices implements IAccountServices {
     private final AccountRepository accountRepository;
     private final CustomerRepository customerRepository;
     private static final Logger logger = LoggerFactory.getLogger(AccountServices.class);
+    private final MeterRegistry meterRegistry;
 
     @Override
     public void createAccount(CustomerDto customerDto) {
@@ -41,6 +43,7 @@ public class AccountServices implements IAccountServices {
         Customer savedCustomer = customerRepository.save(CustomerMapper.mapToCustomer(customerDto));
         logger.info("Account created successfully");
         accountRepository.save(createAccountFromCustomerID(savedCustomer));
+        meterRegistry.counter("accounts.operation", "operation", "created").increment();
     }
 
     @Override
@@ -59,6 +62,7 @@ public class AccountServices implements IAccountServices {
         }
         logger.info("Account found successfully with customer ID: {}", customer.getId());
         CustomerDto customerDto = CustomerMapper.mapToCustomerDto(customer, AccountMapper.mapToAccountDto(account.get()));
+        meterRegistry.counter("accounts.operation", "operation", "get").increment();
         return customerDto;
     }
 
@@ -84,6 +88,7 @@ public class AccountServices implements IAccountServices {
             customerRepository.save(customer);
         }
         logger.info("Account updated successfully");
+        meterRegistry.counter("accounts.operation", "operation", "updated").increment();
         return true;
     }
 
@@ -107,6 +112,7 @@ public class AccountServices implements IAccountServices {
         accountRepository.deleteByAccountNumber(account.get().getAccountNumber());
         customerRepository.deleteById(account.get().getCustomerId());
         logger.info("Customer and account deleted successfully");
+        meterRegistry.counter("accounts.operation", "operation", "deleted").increment();
         return true;
     }
 

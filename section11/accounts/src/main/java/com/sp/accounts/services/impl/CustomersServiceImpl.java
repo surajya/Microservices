@@ -16,6 +16,7 @@ import com.sp.accounts.repository.CustomerRepository;
 import com.sp.accounts.services.ICustomersService;
 import com.sp.accounts.services.clients.CardsClient;
 import com.sp.accounts.services.clients.LoansClient;
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.AllArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,6 +31,7 @@ public class CustomersServiceImpl implements ICustomersService {
     private CustomerRepository customerRepository;
     private CardsClient cardsClient;
     private LoansClient loansClient;
+    private final MeterRegistry meterRegistry;
     private static final Logger logger = LoggerFactory.getLogger(CustomersServiceImpl.class);
 
 
@@ -62,6 +64,7 @@ public class CustomersServiceImpl implements ICustomersService {
         }
 
         logger.info("customer fetched successfully");
+        meterRegistry.counter("customer.operation", "operation", "get").increment();
         return customerDetailsDto;
     }
 }

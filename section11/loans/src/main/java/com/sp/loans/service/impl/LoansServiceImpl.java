@@ -8,6 +8,7 @@ import com.sp.loans.exception.ResourceNotFoundException;
 import com.sp.loans.mapper.LoansMapper;
 import com.sp.loans.repository.LoansRepository;
 import com.sp.loans.service.ILoansService;
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.AllArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,6 +23,7 @@ public class LoansServiceImpl implements ILoansService {
 
     private LoansRepository loansRepository;
     private static final Logger logger = LoggerFactory.getLogger(LoansServiceImpl.class);
+    private final MeterRegistry meterRegistry;
 
     /**
      * @param mobileNumber - Mobile Number of the Customer
@@ -36,6 +38,7 @@ public class LoansServiceImpl implements ILoansService {
         }
         loansRepository.save(createNewLoan(mobileNumber));
         logger.info("Loan record saved successfully");
+        meterRegistry.counter("loans.operation", "operation", "created").increment();
     }
 
     /**
@@ -71,6 +74,7 @@ public class LoansServiceImpl implements ILoansService {
                 }
         );
         logger.info("Loan record found successfully");
+        meterRegistry.counter("loans.operation", "operation", "get").increment();
         return LoansMapper.mapToLoansDto(loans, new LoansDto());
     }
 
@@ -90,6 +94,7 @@ public class LoansServiceImpl implements ILoansService {
         LoansMapper.mapToLoans(loansDto, loans);
         loansRepository.save(loans);
         logger.info("Loan record updated successfully");
+        meterRegistry.counter("loans.operation", "operation", "updated").increment();
         return true;
     }
 
@@ -108,6 +113,7 @@ public class LoansServiceImpl implements ILoansService {
         );
         loansRepository.deleteById(loans.getLoanId());
         logger.info("Loan record deleted successfully");
+        meterRegistry.counter("loans.operation", "operation", "deleted").increment();
         return true;
     }
 

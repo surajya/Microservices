@@ -9,6 +9,7 @@ import com.sp.cards.exception.ResourceNotFoundException;
 import com.sp.cards.mapper.CardsMapper;
 import com.sp.cards.repository.CardsRepository;
 import com.sp.cards.service.ICardsService;
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.AllArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,6 +24,7 @@ public class CardsServiceImpl implements ICardsService {
 
     private CardsRepository cardsRepository;
     private static final Logger logger = LoggerFactory.getLogger(CardsServiceImpl.class);
+    private final MeterRegistry meterRegistry;
 
     /**
      * @param mobileNumber - Mobile Number of the Customer
@@ -34,6 +36,7 @@ public class CardsServiceImpl implements ICardsService {
             throw new CardAlreadyExistsException("Card already registered with given mobileNumber " + mobileNumber);
         }
         cardsRepository.save(createNewCard(mobileNumber));
+        meterRegistry.counter("cards.operation", "operation", "created").increment();
     }
 
     /**
@@ -66,6 +69,7 @@ public class CardsServiceImpl implements ICardsService {
                 () -> new ResourceNotFoundException("Card", "mobileNumber", mobileNumber)
         );
         logger.info("cards found: {}", cards);
+        meterRegistry.counter("cards.operation", "operation", "get").increment();
         return CardsMapper.mapToCardsDto(cards, new CardsDto());
     }
 
@@ -82,6 +86,7 @@ public class CardsServiceImpl implements ICardsService {
         CardsMapper.mapToCards(cardsDto, cards);
         cardsRepository.save(cards);
         logger.info("update card with correlationId: {}", cards.getCardNumber());
+        meterRegistry.counter("cards.operation", "operation", "updated").increment();
         return true;
     }
 
@@ -97,6 +102,7 @@ public class CardsServiceImpl implements ICardsService {
         );
         cardsRepository.deleteById(cards.getCardId());
         logger.info("card deleted successfully with mobile number {}", mobileNumber);
+        meterRegistry.counter("cards.operation", "operation", "deleted").increment();
         return true;
     }
 
