@@ -14,7 +14,5 @@ import org.springframework.web.service.annotation.HttpExchange;
 public interface CardsClient {
 
     @GetExchange(value ="/fetch", accept = "application/json")
-    ResponseEntity<CardsDto> fetchCardDetails(
-            @RequestHeader("spyBank-correlation-id") String correlationId,
-            @RequestParam("mobileNumber") String mobileNumber);
+    ResponseEntity<CardsDto> fetchCardDetails(@RequestParam("mobileNumber") String mobileNumber);
 }

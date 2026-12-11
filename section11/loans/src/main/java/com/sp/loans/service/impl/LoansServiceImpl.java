@@ -28,11 +28,14 @@ public class LoansServiceImpl implements ILoansService {
      */
     @Override
     public void createLoan(String mobileNumber) {
+        logger.info("Checking whether a loan already exists for the customer");
         Optional<Loans> optionalLoans = loansRepository.findByMobileNumber(mobileNumber);
         if (optionalLoans.isPresent()) {
+            logger.warn("Loan already exists for the customer");
             throw new LoanAlreadyExistsException("Loan already registered with given mobileNumber " + mobileNumber);
         }
         loansRepository.save(createNewLoan(mobileNumber));
+        logger.info("Loan record saved successfully");
     }
 
     /**
@@ -40,6 +43,7 @@ public class LoansServiceImpl implements ILoansService {
      * @return the new loan details
      */
     private Loans createNewLoan(String mobileNumber) {
+        logger.info("Creating new loan record");
         Loans newLoan = new Loans();
         long randomLoanNumber = 100000000000L + new Random().nextInt(900000000);
         newLoan.setLoanNumber(Long.toString(randomLoanNumber));
@@ -48,6 +52,7 @@ public class LoansServiceImpl implements ILoansService {
         newLoan.setTotalLoan(LoansConstants.NEW_LOAN_LIMIT);
         newLoan.setAmountPaid(0);
         newLoan.setOutstandingAmount(LoansConstants.NEW_LOAN_LIMIT);
+        logger.info("New loan record prepared successfully");
         return newLoan;
     }
 
@@ -57,11 +62,15 @@ public class LoansServiceImpl implements ILoansService {
      * @return Loan Details based on a given mobileNumber
      */
     @Override
-    public LoansDto fetchLoan(String correlationId, String mobileNumber) {
-        logger.debug("spybank-correlation-id found: {}", correlationId);
+    public LoansDto fetchLoan(String mobileNumber) {
+        logger.info("Fetching loan record with mobile number: {}", mobileNumber);
         Loans loans = loansRepository.findByMobileNumber(mobileNumber).orElseThrow(
-                () -> new ResourceNotFoundException("Loan", "mobileNumber", mobileNumber)
+                () -> {
+                    logger.warn("Loan record not found");
+                    return new ResourceNotFoundException("Loan", "mobileNumber", mobileNumber);
+                }
         );
+        logger.info("Loan record found successfully");
         return LoansMapper.mapToLoansDto(loans, new LoansDto());
     }
 
@@ -72,10 +81,15 @@ public class LoansServiceImpl implements ILoansService {
      */
     @Override
     public boolean updateLoan(LoansDto loansDto) {
+        logger.info("Updating loan record with loan number: {}", loansDto.getLoanNumber());
         Loans loans = loansRepository.findByLoanNumber(loansDto.getLoanNumber()).orElseThrow(
-                () -> new ResourceNotFoundException("Loan", "LoanNumber", loansDto.getLoanNumber()));
+                () -> {
+                    logger.warn("Loan record not found for update");
+                    return new ResourceNotFoundException("Loan", "LoanNumber", loansDto.getLoanNumber());
+                });
         LoansMapper.mapToLoans(loansDto, loans);
         loansRepository.save(loans);
+        logger.info("Loan record updated successfully");
         return true;
     }
 
@@ -85,10 +99,15 @@ public class LoansServiceImpl implements ILoansService {
      */
     @Override
     public boolean deleteLoan(String mobileNumber) {
+        logger.info("Deleting loan record for customer");
         Loans loans = loansRepository.findByMobileNumber(mobileNumber).orElseThrow(
-                () -> new ResourceNotFoundException("Loan", "mobileNumber", mobileNumber)
+                () -> {
+                    logger.warn("Loan record not found for deletion");
+                    return new ResourceNotFoundException("Loan", "mobileNumber", mobileNumber);
+                }
         );
         loansRepository.deleteById(loans.getLoanId());
+        logger.info("Loan record deleted successfully");
         return true;
     }
 

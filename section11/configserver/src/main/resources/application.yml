@@ -36,12 +36,44 @@ management:
       probes:
         enabled: true
 
+  opentelemetry:
+    resource-attributes:
+      service.name: ${spring.application.name}
+      deployment.environment: "development"
+    logging:
+      export:
+        otlp:
+          endpoint: http://localhost:4318/v1/logs
+    tracing:
+      export:
+        otlp:
+          endpoint: http://localhost:4318/v1/traces
+
+  tracing:
+    sampling:
+      probability: 1.0
+
+  otlp:
+    metrics:
+      export:
+        url: http://localhost:4318/v1/metrics
+        step: 10s
+
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+
 encrypt:
   key: "fdjf743dkfd342dfdf567jkj5554n3434"
+
 logging:
   pattern:
-    console: ${CONSOLE_LOG_PATTERN:%green(%d{HH:mm:ss.SSS}) %blue(%-5level) %red([%thread]) %yellow(%logger{15}) - %cyan(%msg%n)}
-
+    console: ${CONSOLE_LOG_PATTERN:%green(%d{HH:mm:ss.SSS}) %blue(%-5level) %red([%thread]) %yellow(%logger{15}) %magenta([traceId=%X{traceId:-},spanId=%X{spanId:-}]) - %cyan(%msg%n)}
+  level:
+    com:
+      sp:
+        accounts: DEBUG
   
   #1. Hookdeck CLI (hookdeck listen 8071 github-config --path /monitor) tunnels the public URL https://console.hookdeck.com/e/batbvnhlj96an1 to localhost, and the GitHub webhook uses it with application/json, push event only, and SSL verification enabled.
   #2. A push to the config repo triggers /monitor, which publishes a bus refresh so your services pick up new values without a restart.

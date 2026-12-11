@@ -70,7 +70,9 @@ public class LoansController {
     public ResponseEntity<ResponseDto> createLoan(@RequestParam
                                                   @Pattern(regexp = "(^$|[0-9]{10})", message = "Mobile number must be 10 digits")
                                                   String mobileNumber) {
+        logger.info("Create loan request received");
         iLoansService.createLoan(mobileNumber);
+        logger.info("Loan created successfully");
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(new ResponseDto(LoansConstants.STATUS_201, LoansConstants.MESSAGE_201));
@@ -95,11 +97,10 @@ public class LoansController {
     }
     )
     @GetMapping("/fetch")
-    public ResponseEntity<LoansDto> fetchLoanDetails(
-            @RequestHeader("spyBank-correlation-id") String correlationId,
-            @RequestParam @Pattern(regexp = "(^$|[0-9]{10})", message = "Mobile number must be 10 digits") String mobileNumber) {
-        logger.debug("spybank-correlation-id found: {}", correlationId);
-        LoansDto loansDto = iLoansService.fetchLoan(correlationId, mobileNumber);
+    public ResponseEntity<LoansDto> fetchLoanDetails(@RequestParam @Pattern(regexp = "(^$|[0-9]{10})", message = "Mobile number must be 10 digits") String mobileNumber) {
+        logger.info("Fetch loan request received with mobile number: {}", mobileNumber);
+        LoansDto loansDto = iLoansService.fetchLoan(mobileNumber);
+        logger.info("Loan fetched successfully");
         return ResponseEntity.status(HttpStatus.OK).body(loansDto);
     }
 
@@ -127,12 +128,15 @@ public class LoansController {
     )
     @PutMapping("/update")
     public ResponseEntity<ResponseDto> updateLoanDetails(@Valid @RequestBody LoansDto loansDto) {
+        logger.info("Update loan request received for loan number: {}", loansDto.getLoanNumber());
         boolean isUpdated = iLoansService.updateLoan(loansDto);
         if (isUpdated) {
+            logger.info("Loan updated successfully");
             return ResponseEntity
                     .status(HttpStatus.OK)
                     .body(new ResponseDto(LoansConstants.STATUS_200, LoansConstants.MESSAGE_200));
         } else {
+            logger.info("Loan update failed for loan number: {}", loansDto.getLoanNumber());
             return ResponseEntity
                     .status(HttpStatus.EXPECTATION_FAILED)
                     .body(new ResponseDto(LoansConstants.STATUS_417, LoansConstants.MESSAGE_417_UPDATE));
@@ -165,12 +169,15 @@ public class LoansController {
     public ResponseEntity<ResponseDto> deleteLoanDetails(@RequestParam
                                                          @Pattern(regexp = "(^$|[0-9]{10})", message = "Mobile number must be 10 digits")
                                                          String mobileNumber) {
+        logger.info("Delete loan request received");
         boolean isDeleted = iLoansService.deleteLoan(mobileNumber);
         if (isDeleted) {
+            logger.info("Loan deleted successfully");
             return ResponseEntity
                     .status(HttpStatus.OK)
                     .body(new ResponseDto(LoansConstants.STATUS_200, LoansConstants.MESSAGE_200));
         } else {
+            logger.info("Loan deletion failed");
             return ResponseEntity
                     .status(HttpStatus.EXPECTATION_FAILED)
                     .body(new ResponseDto(LoansConstants.STATUS_417, LoansConstants.MESSAGE_417_DELETE));
@@ -193,6 +200,7 @@ public class LoansController {
     })
     @GetMapping("/build-info")
     public ResponseEntity<String> getBuildVersion() {
+        logger.info("Fetch build version request received");
         return ResponseEntity.status(HttpStatus.OK).body(buildInfo);
     }
 
@@ -212,6 +220,7 @@ public class LoansController {
     })
     @GetMapping("/java-version")
     public ResponseEntity<String> getJavaVersion() {
+        logger.info("Fetch Java version request received");
         String javaVersion = environment.getProperty("JAVA_HOME");
         return ResponseEntity.status(HttpStatus.OK).body(javaVersion);
     }
@@ -232,7 +241,7 @@ public class LoansController {
     })
     @GetMapping("/contact-info")
     public ResponseEntity<LoanContactInfoDTO> getAccountDetails() {
-        logger.info("INFO Retry-Hit request to get loansiinfo");
+        logger.info("Fetch loan contact information request received");
         return ResponseEntity.status(HttpStatus.OK).body(loanContactInfoDTO);
     }
 

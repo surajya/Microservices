@@ -1,4 +1,4 @@
-package com.sp.accounts.config;
+package com.sp.cards.config;
 
 import io.opentelemetry.api.OpenTelemetry;
 import io.opentelemetry.instrumentation.logback.appender.v1_0.OpenTelemetryAppender;

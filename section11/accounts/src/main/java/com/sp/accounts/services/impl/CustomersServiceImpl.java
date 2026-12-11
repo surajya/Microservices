@@ -34,11 +34,12 @@ public class CustomersServiceImpl implements ICustomersService {
 
 
     @Override
-    public CustomerDetailsDto fetchCustomerDetails(String correlationId, String mobileNumber) {
-        logger.debug("spybank-correlation-id found: {}", correlationId);
+    public CustomerDetailsDto fetchCustomerDetails(String mobileNumber) {
+        logger.info("fetching customer details by mobileNumber: {}",mobileNumber);
         Customer customer = customerRepository.findByMobileNumber(mobileNumber).orElseThrow(
                 () -> new ResourceNotFoundException("Customer", "mobileNumber", mobileNumber)
         );
+        logger.info("fetching account details by mobileNumber: {}",mobileNumber);
         Account accounts = accountsRepository.findAccountByCustomerId(customer.getId()).orElseThrow(
                 () -> new ResourceNotFoundException("Account", "customerId", customer.getId().toString())
         );
@@ -46,17 +47,21 @@ public class CustomersServiceImpl implements ICustomersService {
         CustomerDetailsDto customerDetailsDto = CustomerMapper.mapToCustomerDetailsDto(customer, new CustomerDetailsDto());
         customerDetailsDto.setAccountsDto(AccountMapper.mapToAccountDto(accounts));
 
-        ResponseEntity<LoansDto> loansDtoResponseEntity = loansClient.fetchLoanDetails(correlationId, mobileNumber);
+        logger.info("fetching loans details by mobileNumber: {} ",mobileNumber);
+        ResponseEntity<LoansDto> loansDtoResponseEntity = loansClient.fetchLoanDetails(mobileNumber);
         if(loansDtoResponseEntity != null) {
+            logger.info("loans fetched successfully");
             customerDetailsDto.setLoansDto(loansDtoResponseEntity.getBody());
         }
 
-        ResponseEntity<CardsDto> cardsDtoResponseEntity = cardsClient.fetchCardDetails(correlationId, mobileNumber);
+        logger.info("fetching cards details by mobileNumber: {}",mobileNumber);
+        ResponseEntity<CardsDto> cardsDtoResponseEntity = cardsClient.fetchCardDetails(mobileNumber);
         if(cardsDtoResponseEntity != null) {
+            logger.info("cards fetched successfully");
             customerDetailsDto.setCardsDto(cardsDtoResponseEntity.getBody());
         }
 
+        logger.info("customer fetched successfully");
         return customerDetailsDto;
-
     }
 }

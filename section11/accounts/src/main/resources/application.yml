@@ -47,6 +47,33 @@ management:
     env:
       enabled: true
 
+  opentelemetry:
+    resource-attributes:
+      service.name: ${spring.application.name}
+      deployment.environment: "development"
+    logging:
+      export:
+        otlp:
+          endpoint: http://localhost:4318/v1/logs
+    tracing:
+      export:
+        otlp:
+          endpoint: http://localhost:4318/v1/traces
+
+  tracing:
+    sampling:
+      probability: 1.0
+
+  otlp:
+    metrics:
+      export:
+        url: http://localhost:4318/v1/metrics
+        step: 10s
+
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
 eureka:
   instance:
     prefer-ip-address: true
@@ -64,7 +91,7 @@ info:
 
 logging:
   pattern:
-    console: ${CONSOLE_LOG_PATTERN:%green(%d{HH:mm:ss.SSS}) %blue(%-5level) %red([%thread]) %yellow(%logger{15}) - %cyan(%msg%n)}
+    console: ${CONSOLE_LOG_PATTERN:%green(%d{HH:mm:ss.SSS}) %blue(%-5level) %red([%thread]) %yellow(%logger{15}) %magenta([traceId=%X{traceId:-},spanId=%X{spanId:-}]) - %cyan(%msg%n)}
   level:
     com:
       sp:
@@ -99,3 +126,5 @@ resilience4j.rateLimiter:
 # upload docker image to docker hub : docker push suraj338/eurekaserver:s8
 # Run the build script from command powershell: .\build-all.ps1
 #check ratelimiter by gateway : hey -n 10 -c 2 http://localhost:8072/spy/cards/api/contact-info
+#run docker for grafana : docker run -p 3000:3000 -p 4317:4317 -p 4318:4318 grafana/otel-lgtm
+#run docker for redis : docker run -p 6379:6379 --name spyredis -d redis

@@ -41,7 +41,7 @@ public class AccountController {
 
     private final AccountContactInfoDTO accountContactInfoDTO;
 
-    private final Logger log = LoggerFactory.getLogger(AccountController.class);
+    private final Logger logger = LoggerFactory.getLogger(AccountController.class);
 
     @Value("${build.version}")
     private String buildInfo;
@@ -62,7 +62,9 @@ public class AccountController {
     })
     @PostMapping("/create")
     public ResponseEntity<ResponseDto> CreateAccount(@Valid @RequestBody CustomerDto customerDto) {
+        logger.info("Create Account with mobile number: {}", customerDto.mobileNumber());
         accountServices.createAccount(customerDto);
+        logger.info("Account created successfully");
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(new ResponseDto(AccountConstant.STATUS_201, AccountConstant.MESSAGE_201));
     }
@@ -83,7 +85,9 @@ public class AccountController {
     })
     @GetMapping("/fetch")
     public ResponseEntity<CustomerDto> fetchAccount(@RequestParam String mobileNumber) {
+        logger.info("Fetch Account with mobile number: {}", mobileNumber);
         CustomerDto customerDto = accountServices.findAccount(mobileNumber);
+        logger.info("Fetch Account successfully");
         return ResponseEntity.status(HttpStatus.OK).body(customerDto);
     }
 
@@ -108,10 +112,13 @@ public class AccountController {
     })
     @PutMapping("/update")
     public ResponseEntity<ResponseDto> updateAccount(@Valid @RequestBody CustomerDto customerDto) {
+        logger.info("Update Account with mobile number: {}", customerDto.mobileNumber());
         boolean updated = accountServices.updateAccount(customerDto);
         if (updated) {
+            logger.info("Account updated successfully");
             return ResponseEntity.status(HttpStatus.OK).body(new ResponseDto(AccountConstant.STATUS_200, AccountConstant.MESSAGE_200));
         }
+        logger.info("Account update failed");
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new ResponseDto(AccountConstant.STATUS_417, AccountConstant.MESSAGE_417_UPDATE));
     }
 
@@ -131,10 +138,13 @@ public class AccountController {
     })
     @DeleteMapping("/delete")
     public ResponseEntity<ResponseDto> deleteAccount(@RequestParam String mobileNumber) {
+        logger.info("Delete Account with mobile number: {}", mobileNumber);
         boolean deleted = accountServices.deleteAccount(mobileNumber);
         if (deleted) {
+            logger.info("Account deleted successfully");
             return ResponseEntity.status(HttpStatus.OK).body(new ResponseDto(AccountConstant.STATUS_200, AccountConstant.MESSAGE_200));
         }
+        logger.info("Account delete failed");
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new ResponseDto(AccountConstant.STATUS_417, AccountConstant.MESSAGE_417_DELETE));
     }
 
@@ -154,7 +164,8 @@ public class AccountController {
     })
     @GetMapping("/build-info")
     public ResponseEntity<String> getBuildVersion() {
-            return ResponseEntity.status(HttpStatus.OK).body(buildInfo);
+        logger.info("fetch Build version");    
+        return ResponseEntity.status(HttpStatus.OK).body(buildInfo);
     }
 
     @Operation(
@@ -175,13 +186,13 @@ public class AccountController {
     @GetMapping("/java-version")
     public ResponseEntity<String> getJavaVersion() {
         String javaVersion = environment.getProperty("JAVA_HOME");
-        log.debug("getJavaVersion() method INVOKE");
+        logger.info("get JavaVersion() method INVOKE");
         //throw new NullPointerException("Build info not available");
         return ResponseEntity.status(HttpStatus.OK).body(javaVersion);
     }
 
     public ResponseEntity<String> getJavaVersionFallback(Throwable throwable) {
-        log.debug("getJavaVersionFallback() method INVOKE");
+        logger.info("getJavaVersionFallback() method INVOKE");
         return ResponseEntity.status(HttpStatus.OK).body("25.0 JDK");
     }
 
@@ -203,6 +214,7 @@ public class AccountController {
     })
     @GetMapping("/contact-info")
     public ResponseEntity<AccountContactInfoDTO> getAccountDetails() {
+        logger.info("get AccountDetails method INVOKE");
         return ResponseEntity.status(HttpStatus.OK).body(accountContactInfoDTO);
     }
 }

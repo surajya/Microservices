@@ -41,6 +41,7 @@ public class CardsServiceImpl implements ICardsService {
      * @return the new card details
      */
     private Cards createNewCard(String mobileNumber) {
+        logger.info("Creating new card with mobileNumber " + mobileNumber);
         Cards newCard = new Cards();
         long randomCardNumber = 100000000000L + new Random().nextInt(900000000);
         newCard.setCardNumber(Long.toString(randomCardNumber));
@@ -49,6 +50,7 @@ public class CardsServiceImpl implements ICardsService {
         newCard.setTotalLimit(CardsConstants.NEW_CARD_LIMIT);
         newCard.setAmountUsed(0);
         newCard.setAvailableAmount(CardsConstants.NEW_CARD_LIMIT);
+        logger.info("New card created with mobileNumber " + mobileNumber);
         return newCard;
     }
 
@@ -58,11 +60,12 @@ public class CardsServiceImpl implements ICardsService {
      * @return Card Details based on a given mobileNumber
      */
     @Override
-    public CardsDto fetchCard(String correlationId, String mobileNumber) {
-        logger.debug("spybank-correlation-id found: {}", correlationId);
+    public CardsDto fetchCard(String mobileNumber) {
+        logger.info("mobile number found: {}",mobileNumber);
         Cards cards = cardsRepository.findByMobileNumber(mobileNumber).orElseThrow(
                 () -> new ResourceNotFoundException("Card", "mobileNumber", mobileNumber)
         );
+        logger.info("cards found: {}", cards);
         return CardsMapper.mapToCardsDto(cards, new CardsDto());
     }
 
@@ -73,10 +76,12 @@ public class CardsServiceImpl implements ICardsService {
      */
     @Override
     public boolean updateCard(CardsDto cardsDto) {
+        logger.info("update card with cardNumber: {}", cardsDto.getCardNumber());
         Cards cards = cardsRepository.findByCardNumber(cardsDto.getCardNumber()).orElseThrow(
                 () -> new ResourceNotFoundException("Card", "CardNumber", cardsDto.getCardNumber()));
         CardsMapper.mapToCards(cardsDto, cards);
         cardsRepository.save(cards);
+        logger.info("update card with correlationId: {}", cards.getCardNumber());
         return true;
     }
 
@@ -86,10 +91,12 @@ public class CardsServiceImpl implements ICardsService {
      */
     @Override
     public boolean deleteCard(String mobileNumber) {
+        logger.info("service method of delete card record with mobile number {}", mobileNumber);
         Cards cards = cardsRepository.findByMobileNumber(mobileNumber).orElseThrow(
                 () -> new ResourceNotFoundException("Card", "mobileNumber", mobileNumber)
         );
         cardsRepository.deleteById(cards.getCardId());
+        logger.info("card deleted successfully with mobile number {}", mobileNumber);
         return true;
     }
 

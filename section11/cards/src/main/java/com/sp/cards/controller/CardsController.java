@@ -70,6 +70,7 @@ public class CardsController {
     public ResponseEntity<ResponseDto> createCard(@Valid @RequestParam
                                                   @Pattern(regexp = "(^$|[0-9]{10})", message = "Mobile number must be 10 digits")
                                                   String mobileNumber) {
+        logger.info("create card record with mobile number " + mobileNumber);
         iCardsService.createCard(mobileNumber);
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -94,11 +95,9 @@ public class CardsController {
             )
     })
     @GetMapping("/fetch")
-    public ResponseEntity<CardsDto> fetchCardDetails(
-            @RequestHeader("spyBank-correlation-id") String correlationId,
-            @RequestParam @Pattern(regexp = "(^$|[0-9]{10})", message = "Mobile number must be 10 digits") String mobileNumber) {
-        logger.debug("spybank-correlation-id found: {}", correlationId);
-        CardsDto cardsDto = iCardsService.fetchCard(correlationId, mobileNumber);
+    public ResponseEntity<CardsDto> fetchCardDetails(@RequestParam @Pattern(regexp = "(^$|[0-9]{10})", message = "Mobile number must be 10 digits") String mobileNumber) {
+        logger.info("mobile number : " + mobileNumber);
+        CardsDto cardsDto = iCardsService.fetchCard(mobileNumber);
         return ResponseEntity.status(HttpStatus.OK).body(cardsDto);
     }
 
@@ -125,12 +124,15 @@ public class CardsController {
     })
     @PutMapping("/update")
     public ResponseEntity<ResponseDto> updateCardDetails(@Valid @RequestBody CardsDto cardsDto) {
+        logger.info("update card record  ");
         boolean isUpdated = iCardsService.updateCard(cardsDto);
         if (isUpdated) {
+            logger.info("card record updated successfully");
             return ResponseEntity
                     .status(HttpStatus.OK)
                     .body(new ResponseDto(CardsConstants.STATUS_200, CardsConstants.MESSAGE_200));
         } else {
+            logger.info("card record updated failed");
             return ResponseEntity
                     .status(HttpStatus.EXPECTATION_FAILED)
                     .body(new ResponseDto(CardsConstants.STATUS_417, CardsConstants.MESSAGE_417_UPDATE));
@@ -162,12 +164,15 @@ public class CardsController {
     public ResponseEntity<ResponseDto> deleteCardDetails(@RequestParam
                                                          @Pattern(regexp = "(^$|[0-9]{10})", message = "Mobile number must be 10 digits")
                                                          String mobileNumber) {
+        logger.info("delete card record with mobile number: {} ", mobileNumber);
         boolean isDeleted = iCardsService.deleteCard(mobileNumber);
         if (isDeleted) {
+            logger.info("card record deleted successfully");
             return ResponseEntity
                     .status(HttpStatus.OK)
                     .body(new ResponseDto(CardsConstants.STATUS_200, CardsConstants.MESSAGE_200));
         } else {
+            logger.info("card record deleted failed");
             return ResponseEntity
                     .status(HttpStatus.EXPECTATION_FAILED)
                     .body(new ResponseDto(CardsConstants.STATUS_417, CardsConstants.MESSAGE_417_DELETE));
@@ -191,13 +196,13 @@ public class CardsController {
     @GetMapping("/build-info")
     @Bulkhead(name="getBuildInfo", fallbackMethod = "getBuildInfoFallback")
     public ResponseEntity<String> getBuildInfo() throws InterruptedException {
-        logger.debug("getBuildInfo() method INVOKE");
+        logger.info("getBuildInfo() method INVOKE");
         Thread.sleep(6000);
         return ResponseEntity.status(HttpStatus.OK).body(buildInfo);
     }
 
     public ResponseEntity<String> getBuildInfoFallback() {
-        logger.debug("getBuildInfo() method INVOKE");
+        logger.info("getBuildInfo() method INVOKE");
         return ResponseEntity.status(HttpStatus.OK).body("Get Build Info Failed! Too-many concurrent request, please Try Again later");
     }
 
@@ -217,6 +222,7 @@ public class CardsController {
     })
     @GetMapping("/java-version")
     public ResponseEntity<String> getJavaVersion() {
+        logger.info("getJavaVersion() method INVOKE");
         String javaVersion = environment.getProperty("JAVA_HOME");
         return ResponseEntity.status(HttpStatus.OK).body(javaVersion);
     }
@@ -237,7 +243,7 @@ public class CardsController {
     })
     @GetMapping("/contact-info")
     public ResponseEntity<CardContactInfoDTO> getAccountDetails() {
-        System.out.println("hitting multiple time");
+        logger.info("getAccountDetails() method INVOKE");
         return ResponseEntity.status(HttpStatus.OK).body(cardContactInfoDTO);
     }
 
