@@ -128,3 +128,4 @@ resilience4j.rateLimiter:
 #check ratelimiter by gateway : hey -n 10 -c 2 http://localhost:8072/spy/cards/api/contact-info
 #run docker for grafana : docker run -p 3000:3000 -p 4317:4317 -p 4318:4318 grafana/otel-lgtm
 #run docker for redis : docker run -p 6379:6379 --name spyredis -d redis
+#run docker for keycloak : docker run -p 7080:8080 -e KEYCLOAK_USER=admin -e KEYCLOAK_PASSWORD=admin -v /keycloak/data:/opt/keycloak/data --name spykeycloak -d quay.io/keycloak/keycloak:legacy start-dev
