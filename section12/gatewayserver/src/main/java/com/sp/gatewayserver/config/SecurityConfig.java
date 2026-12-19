@@ -13,8 +13,6 @@ import org.springframework.security.web.server.SecurityWebFilterChain;
 import reactor.core.publisher.Mono;
 import org.springframework.core.convert.converter.Converter;
 
-import java.util.Collection;
-
 @Configuration
 @EnableWebFluxSecurity
 public class SecurityConfig {
@@ -27,7 +25,8 @@ public class SecurityConfig {
                 .pathMatchers("/spy/cards/**").hasRole("CARDS")
                 .pathMatchers("/spy/loans/**").hasRole("LOANS")
         )
-                .oauth2ResourceServer(oAuth2ResourceServerSpec -> oAuth2ResourceServerSpec.jwt(jwtSpec -> jwtSpec.jwtAuthenticationConverter(grantedAuthoritiesExtractor())))
+                .oauth2ResourceServer(oAuth2ResourceServerSpec -> oAuth2ResourceServerSpec
+                        .jwt(jwtSpec -> jwtSpec.jwtAuthenticationConverter(grantedAuthoritiesExtractor())))
                 .csrf(ServerHttpSecurity.CsrfSpec::disable);
         return http.build();
     }
