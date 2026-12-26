@@ -171,7 +171,7 @@
                 <version>3.5.2</version>
                 <configuration>
                     <to>
-                        <image>suraj338/${project.artifactId}:s11</image>
+                        <image>suraj338/${project.artifactId}:s12</image>
                     </to>
                 </configuration>
             </plugin>

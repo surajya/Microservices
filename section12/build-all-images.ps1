@@ -10,7 +10,7 @@ $ErrorActionPreference = "Stop"
 $DockerUser = "suraj338"
 
 # Common Docker image tag
-$Tag = "s11"
+$Tag = "s12"
 
 # All microservices
 $Services = @(

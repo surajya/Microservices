@@ -42,6 +42,8 @@ management:
       enabled: true
     liveness-state:
       enabled: true
+    circuitbreakers:
+      enabled: true
   endpoint:
     shutdown:
       access: unrestricted
@@ -106,9 +108,10 @@ resilience4j.circuitbreaker:
   configs:
     default:
       slidingWindowSize: 10
+      minimumNumberOfCalls: 5
       permittedNumberOfCallsInHalfOpenState: 2
       failureRateThreshold: 50
-      waitDurationInOpenState: 10000
+      waitDurationInOpenState: 10s
 
 resilience4j.retry:
   configs:

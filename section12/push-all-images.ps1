@@ -4,7 +4,7 @@
 # ==========================================
 
 $DOCKER_USERNAME = "suraj338"
-$TAG = "s11"
+$TAG = "s12"
 
 # Existing local Docker images
 $IMAGES = @(
