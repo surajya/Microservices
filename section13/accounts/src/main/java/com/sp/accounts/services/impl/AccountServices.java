@@ -2,6 +2,7 @@ package com.sp.accounts.services.impl;
 
 import com.sp.accounts.constants.AccountConstant;
 import com.sp.accounts.dto.AccountDto;
+import com.sp.accounts.dto.AccountsMsgDTO;
 import com.sp.accounts.dto.CustomerDto;
 import com.sp.accounts.entity.Account;
 import com.sp.accounts.entity.Customer;
@@ -17,6 +18,7 @@ import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
+import org.springframework.cloud.stream.function.StreamBridge;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,6 +33,7 @@ public class AccountServices implements IAccountServices {
     private final CustomerRepository customerRepository;
     private static final Logger logger = LoggerFactory.getLogger(AccountServices.class);
     private final MeterRegistry meterRegistry;
+    private final StreamBridge streamBridge;
 
     @Override
     public void createAccount(CustomerDto customerDto) {
@@ -42,8 +45,16 @@ public class AccountServices implements IAccountServices {
         }
         Customer savedCustomer = customerRepository.save(CustomerMapper.mapToCustomer(customerDto));
         logger.info("Account created successfully");
-        accountRepository.save(createAccountFromCustomerID(savedCustomer));
+        Account newAccount = accountRepository.save(createAccountFromCustomerID(savedCustomer));
         meterRegistry.counter("accounts.operation", "operation", "created").increment();
+        sendMessage(newAccount, savedCustomer);
+    }
+
+    private void sendMessage(Account account, Customer savedCustomer) {
+        AccountsMsgDTO accountsMsgDTO = new AccountsMsgDTO(account.getAccountNumber(), savedCustomer.getName(), savedCustomer.getEmail(), savedCustomer.getMobileNumber());
+        logger.info("Sending communication request for details: {}", accountsMsgDTO);
+        boolean result = streamBridge.send("sendcommunication-out-0", accountsMsgDTO);
+        logger.info("Is message send successfully triggered: {}", result);
     }
 
     @Override
