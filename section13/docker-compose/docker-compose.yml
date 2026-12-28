@@ -40,7 +40,7 @@ services:
       file: common-config.yml
       service: network-deploy-service
   configserver:
-    image: "suraj338/configserver:${IMAGE_TAG:-s12}"
+    image: "suraj338/configserver:${IMAGE_TAG:-s13}"
     container_name: configserver-ms
     ports:
       - "8071:8071"
@@ -55,7 +55,7 @@ services:
       service: microservice-base-config
       
   eurekaserver:
-    image: "suraj338/eurekaserver:${IMAGE_TAG:-s12}"
+    image: "suraj338/eurekaserver:${IMAGE_TAG:-s13}"
     container_name: eurekaserver-ms
     ports:
       - "8070:8070"
@@ -73,7 +73,7 @@ services:
       service: microservice-configserver-config
 
   accounts:
-    image: "suraj338/accounts:${IMAGE_TAG:-s12}"
+    image: "suraj338/accounts:${IMAGE_TAG:-s13}"
     container_name: accounts-ms
     depends_on:
       configserver:
@@ -91,9 +91,23 @@ services:
     extends:
       file: common-config.yml
       service: microservice-eurekaserver-config
+  
+  messages:
+    image: "suraj338/messages:${IMAGE_TAG:-s13}"
+    container_name: messages-ms
+    depends_on:
+      configserver:
+        condition: service_healthy
+      eurekaserver:
+        condition: service_healthy
+    environment:
+      SPRING_APPLICATION_NAME: "messages"
+    extends:
+      file: common-config.yml
+      service: microservice-eurekaserver-config
 
   loans:
-    image: "suraj338/loans:${IMAGE_TAG:-s12}"
+    image: "suraj338/loans:${IMAGE_TAG:-s13}"
     container_name: loans-ms
     depends_on:
       configserver:
@@ -113,7 +127,7 @@ services:
       service: microservice-eurekaserver-config
 
   cards:
-    image: "suraj338/cards:${IMAGE_TAG:-s12}"
+    image: "suraj338/cards:${IMAGE_TAG:-s13}"
     container_name: cards-ms
     depends_on:
       configserver:
@@ -133,7 +147,7 @@ services:
       service: microservice-eurekaserver-config
 
   gatewayserver:
-    image: "suraj338/gatewayserver:${IMAGE_TAG:-s12}"
+    image: "suraj338/gatewayserver:${IMAGE_TAG:-s13}"
     container_name: gatewayserver-ms
     ports:
       - "8072:8072"

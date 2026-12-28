@@ -26,7 +26,7 @@ public class ErrorResponseDto {
     private HttpStatus errorCode;
 
     @Schema(
-            description = "Error message representing the error happened"
+            description = "Error messages representing the error happened"
     )
     private String errorMessage;
 

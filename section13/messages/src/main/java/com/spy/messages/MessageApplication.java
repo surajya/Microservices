@@ -1,4 +1,4 @@
-package com.spy.message;
+package com.spy.messages;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

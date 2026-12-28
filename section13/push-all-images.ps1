@@ -4,13 +4,14 @@
 # ==========================================
 
 $DOCKER_USERNAME = "suraj338"
-$TAG = "s12"
+$TAG = "s13"
 
 # Existing local Docker images
 $IMAGES = @(
     "accounts",
     "loans",
     "cards",
+    "messages",
     "configserver",
     "eurekaserver",
     "gatewayserver"

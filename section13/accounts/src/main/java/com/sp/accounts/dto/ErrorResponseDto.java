@@ -21,7 +21,7 @@ public record ErrorResponseDto(
         HttpStatus errorCode,
 
         @Schema(
-                description = "Error message", example = "Internal Server Error"
+                description = "Error messages", example = "Internal Server Error"
         )
         String errorMessage,
 

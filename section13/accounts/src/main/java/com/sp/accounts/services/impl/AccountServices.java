@@ -54,7 +54,7 @@ public class AccountServices implements IAccountServices {
         AccountsMsgDTO accountsMsgDTO = new AccountsMsgDTO(account.getAccountNumber(), savedCustomer.getName(), savedCustomer.getEmail(), savedCustomer.getMobileNumber());
         logger.info("Sending communication request for details: {}", accountsMsgDTO);
         boolean result = streamBridge.send("sendcommunication-out-0", accountsMsgDTO);
-        logger.info("Is message send successfully triggered: {}", result);
+        logger.info("Is messages send successfully triggered: {}", result);
     }
 
     @Override

@@ -12,7 +12,7 @@ public record ResponseDto(
         String status,
 
         @Schema(
-                description = "message of response dto", example = "operation successfully completed"
+                description = "messages of response dto", example = "operation successfully completed"
         )
         String message) {
 }

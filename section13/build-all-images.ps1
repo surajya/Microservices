@@ -10,7 +10,7 @@ $ErrorActionPreference = "Stop"
 $DockerUser = "suraj338"
 
 # Common Docker image tag
-$Tag = "s12"
+$Tag = "s13"
 
 # All microservices
 $Services = @(
@@ -19,6 +19,7 @@ $Services = @(
     @{ Name = "accounts";      Folder = "accounts" }
     @{ Name = "loans";         Folder = "loans" }
     @{ Name = "cards";         Folder = "cards" }
+    @{ Name = "messages";      Folder = "messages" }
     @{ Name = "gatewayserver"; Folder = "gatewayserver" }
 )
 

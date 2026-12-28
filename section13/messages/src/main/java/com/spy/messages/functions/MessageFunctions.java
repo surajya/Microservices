@@ -1,6 +1,6 @@
-package com.spy.message.functions;
+package com.spy.messages.functions;
 
-import com.spy.message.dto.AccountMessageDTO;
+import com.spy.messages.dto.AccountMessageDTO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
@@ -22,7 +22,7 @@ public class MessageFunctions {
     }
 
     @Bean
-    public Function<AccountMessageDTO, Long> sms() {   // It's used to ack to account that message processed.
+    public Function<AccountMessageDTO, Long> sms() {   // It's used to ack to account that messages processed.
         return accountMessageDTO -> {
             logger.info("send sms with details: {}", accountMessageDTO);
             return accountMessageDTO.accountNumber();
