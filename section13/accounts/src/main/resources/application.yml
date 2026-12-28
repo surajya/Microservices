@@ -32,10 +32,15 @@ spring:
         jwt:
           jwk-set-uri: "http://127.0.0.1:7080/realms/master/protocol/openid-connect/certs"
   cloud:
+    function:
+      definition: updateCommunication
     stream:
       bindings:
         sendcommunication-out-0:
           destination: send-communication
+          group: ${spring.application.name}
+        updateCommunication-in-0:
+          destination: communication-send
           group: ${spring.application.name}
   rabbitmq:
     host: localhost

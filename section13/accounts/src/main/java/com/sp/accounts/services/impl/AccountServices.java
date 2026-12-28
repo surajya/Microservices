@@ -127,6 +127,22 @@ public class AccountServices implements IAccountServices {
         return true;
     }
 
+    @Override
+    public boolean updateCommunicationStatus(Long accountNumber) {
+        boolean isUpdated = false;
+        if(accountNumber != null) {
+            logger.info("Update communication status for account with accountNumber: {}", accountNumber);
+            Account account = accountRepository.findByAccountNumber(accountNumber).orElseThrow(
+                    () -> new ResourceNotFoundException("Account", "AccountNumber", accountNumber.toString())
+            );
+            account.setCommunicationSw(true);
+            accountRepository.save(account);
+            isUpdated = true;
+            logger.info("communication-SW updated successfully");
+        }
+        return isUpdated;
+    }
+
 
     private Account createAccountFromCustomerID(Customer savedCustomer) {
         logger.info("creating account from customerID: {}", savedCustomer.getId());
